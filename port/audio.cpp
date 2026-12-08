@@ -35,12 +35,24 @@ std::optional<Wave> wave_format(Process& p,U32 at){
 }
 std::vector<std::uint8_t> default_format(){return {1,0,2,0,0x80,0xbb,0,0,0,0xee,2,0,4,0,16,0,0,0};}
 struct Lock {U32 first_guest{},second_guest{},first_size{},second_size{},offset{},flags{};std::uint64_t started{};};
+constexpr U32 meter_bytes=1024;
+// The two cached level-meter routines only copy these samples to their
+// stack. A refill worker drops its notification if its writable Lock fails.
+bool is_meter_read(Process& p,Args a){
+    if(a[2]!=meter_bytes || a[7]!=0)return false;
+    switch(p.memory.load(p.cpu.r[ESP],32)){
+    case 0x46088b:return p.input_sha256=="246a263b965147a274fa59cdd7a72f6be10ba063d8cf4e61e74baefb56f29327";
+    case 0x4602f0:return p.input_sha256=="1a93d3126a90c68d07c0f79ec19e3b282b3084538e1f92c3456525ba93103ae1" ||
+                         p.input_sha256=="849fd5e414a0ee2b34cec65aba4981c6101f9a59d57b6299c832ae77080b9736";
+    default:return false;
+    }
+}
 struct Buffer {
     Process& p;std::shared_ptr<wa2::audio::Buffer> pcm;
     std::vector<std::uint8_t> format;
-    U32 flags{},staging{},staging_capacity{};std::optional<Lock> lock;
+    U32 flags{},staging{},staging_capacity{},meter_staging{};std::optional<Lock> lock,meter_lock;
     explicit Buffer(Process& process):p(process){}
-    ~Buffer(){if(staging)try{p.memory.release(staging);}catch(...) {}}
+    ~Buffer(){for(auto at:{staging,meter_staging})if(at)try{p.memory.release(at);}catch(...) {}}
     void reserve_staging(U32 bytes){
         if(bytes<=staging_capacity)return;const auto fresh=guest_bytes(p,bytes);
         if(staging)p.memory.release(staging);staging=fresh;staging_capacity=bytes;
@@ -56,6 +68,7 @@ class Sound {
     std::map<U32,AudioBufferTrace> traces;std::deque<std::pair<U32,AudioBufferTrace>> retired;
     bool stopped{};U32 speaker{0x00140004};
     std::uint64_t created{},devices{},buffers{},plays{},uploads{},enumerations{},largest_lock{},staging_growths{};
+    std::uint64_t meter_reads{},meter_refill_overlaps{};
     const std::uint64_t start=clock_ms();
     [[noreturn]]void stop(const std::string& message){throw GuestFault(FaultKind::unsupported,p.cpu.eip,"sound ABI: "+message);}
     Object& object(U32 at){const auto it=objects.find(at);if(it==objects.end() || !it->second.refs)stop("stale sound interface");return it->second;}
@@ -108,7 +121,10 @@ class Sound {
         p.memory.store(a[2],wrap(std::move(id),Kind::buffer),32);++buffers;return abi::success;
     }
     U32 lock(Object& o,Args a){
-        auto& b=*o.identity->buffer;if(b.lock)return abi::invalid_call;
+        auto& b=*o.identity->buffer;
+        const bool meter=is_meter_read(p,a);
+        auto& pending=meter?b.meter_lock:b.lock;
+        if(pending)return abi::invalid_call;
         if(!a[3] || !a[4] || bool(a[5])!=bool(a[6]) || a[7]&~3u)return abi::invalid_parameter;
         for(unsigned n=3;n<=6;++n)if(a[n])p.memory.check(a[n],4,Memory::Write);
         const auto size=b.pcm->bytes();const U32 offset=a[7]&abi::from_write_cursor?position(b).write:a[1],bytes=a[7]&abi::entire_buffer?size:a[2];
@@ -116,16 +132,28 @@ class Sound {
         const auto first=std::min(bytes,size-offset),second=a[5]?bytes-first:0,total=first+second;
         // The accepted range comes from the actual buffer, not a smaller
         // arbitrary transfer cap. Reuse one staging region until release.
-        if(total>b.staging_capacity){b.reserve_staging(total);++staging_growths;}
-        if(first){b.pcm->edit(offset,first,[&](auto data){p.memory.copy_in(b.staging,data);});}
-        if(second){b.pcm->edit(0,second,[&](auto data){p.memory.copy_in(b.staging+first,data);});}
-        Lock value{first?b.staging:0,second?b.staging+first:0,first,second,offset,a[7],clock_ms()};
+        if(meter){
+            if(!b.meter_staging){b.meter_staging=guest_bytes(p,meter_bytes);++staging_growths;}
+        }else if(total>b.staging_capacity){b.reserve_staging(total);++staging_growths;}
+        const auto storage=meter?b.meter_staging:b.staging;
+        if(first){b.pcm->edit(offset,first,[&](auto data){p.memory.copy_in(storage,data);});}
+        if(second){b.pcm->edit(0,second,[&](auto data){p.memory.copy_in(storage+first,data);});}
+        Lock value{first?storage:0,second?storage+first:0,first,second,offset,a[7],clock_ms()};
         p.memory.store(a[3],value.first_guest,32);p.memory.store(a[4],first,32);if(a[5])p.memory.store(a[5],value.second_guest,32);if(a[6])p.memory.store(a[6],second,32);
-        b.lock=value;largest_lock=std::max<std::uint64_t>(largest_lock,total);return abi::success;
+        if(meter)++meter_reads;
+        if(b.lock || b.meter_lock)++meter_refill_overlaps;
+        pending=value;largest_lock=std::max<std::uint64_t>(largest_lock,total);return abi::success;
     }
     U32 unlock(Object& o,Args a){
-        auto& b=*o.identity->buffer;if(!b.lock)return abi::invalid_call;const auto value=*b.lock;
+        auto& b=*o.identity->buffer;
+        if(!b.lock && !b.meter_lock)return abi::invalid_call;
+        const bool meter=b.meter_lock && a[1]==b.meter_lock->first_guest;
+        auto& pending=meter?b.meter_lock:b.lock;
+        if(!pending)return abi::invalid_parameter;
+        const auto value=*pending;
         if(a[1]!=value.first_guest || a[3]!=value.second_guest || a[2]>value.first_size || a[4]>value.second_size)return abi::invalid_parameter;
+        // The worker may have published a newer half since this snapshot.
+        if(meter){pending.reset();return abi::success;}
         p.memory.check(a[1],a[2],Memory::Read);p.memory.check(a[3],a[4],Memory::Read);
         std::uint64_t hash=14695981039346656037ull;
         const auto upload=[&](U32 offset,U32 guest,U32 bytes){if(bytes)b.pcm->edit(offset,bytes,[&](auto data){p.memory.copy_out(guest,data);for(std::size_t n=0;n<data.size();n+=64){hash^=data[n];hash*=1099511628211ull;}});};
@@ -195,8 +223,9 @@ public:
     void shutdown() noexcept {if(stopped)return;stopped=true;output->close();objects.clear();handles.clear();}
     std::string report() const {
         const auto status=output->status();std::uint64_t staging=0;std::vector<const Buffer*> seen;
-        for(const auto& [at,o]:objects)if(const auto* b=o.identity->buffer.get();b && std::find(seen.begin(),seen.end(),b)==seen.end()){seen.push_back(b);staging+=b->staging_capacity;}
-        std::ostringstream out;out<<"{\"backend\":\"sdl2-native-pcm\",\"devices_created\":"<<devices<<",\"buffers_created\":"<<buffers<<",\"plays\":"<<plays<<",\"uploads\":"<<uploads<<",\"adapter_callbacks\":"<<enumerations<<",\"largest_lock_bytes\":"<<largest_lock<<",\"staging_bytes\":"<<staging<<",\"staging_growths\":"<<staging_growths<<",\"output_rate\":"<<status.rate<<",\"output_frames\":"<<status.frames<<",\"output_callbacks\":"<<status.callbacks<<",\"rendered_frames\":"<<status.rendered_frames<<",\"callback_errors\":"<<status.errors<<",\"driver\":"<<quote(status.driver)<<",\"output_error\":"<<quote(status.error)<<",\"mixer_live_buffers\":"<<mixer.live_buffers()<<",\"buffer_timing\":[";
+        for(const auto& [at,o]:objects)if(const auto* b=o.identity->buffer.get();b && std::find(seen.begin(),seen.end(),b)==seen.end()){seen.push_back(b);staging+=b->staging_capacity+(b->meter_staging?meter_bytes:0);}
+        std::ostringstream out;out<<"{\"backend\":\"sdl2-native-pcm\",\"meter_reads\":"<<meter_reads<<",\"meter_refill_overlaps\":"<<meter_refill_overlaps
+            <<",\"devices_created\":"<<devices<<",\"buffers_created\":"<<buffers<<",\"plays\":"<<plays<<",\"uploads\":"<<uploads<<",\"adapter_callbacks\":"<<enumerations<<",\"largest_lock_bytes\":"<<largest_lock<<",\"staging_bytes\":"<<staging<<",\"staging_growths\":"<<staging_growths<<",\"output_rate\":"<<status.rate<<",\"output_frames\":"<<status.frames<<",\"output_callbacks\":"<<status.callbacks<<",\"rendered_frames\":"<<status.rendered_frames<<",\"callback_errors\":"<<status.errors<<",\"driver\":"<<quote(status.driver)<<",\"output_error\":"<<quote(status.error)<<",\"mixer_live_buffers\":"<<mixer.live_buffers()<<",\"buffer_timing\":[";
         bool first=true;const auto emit=[&](U32 at,const AudioBufferTrace& t){if(!first)out<<',';first=false;out<<"{\"object\":"<<at<<",\"lifetime\":"<<t.lifetime<<",\"bytes\":"<<t.bytes<<",\"bytes_per_second\":"<<t.bytes_per_second<<",\"frequency\":"<<t.frequency<<",\"plays\":"<<t.plays<<",\"stops\":"<<t.stops<<",\"uploads\":"<<t.uploads<<",\"uploaded_bytes\":"<<t.uploaded_bytes<<",\"recent\":[";bool next=false;for(const auto& e:t.recent){if(next)out<<',';next=true;out<<"{\"milliseconds\":"<<e.milliseconds<<",\"operation\":\""<<e.operation<<"\",\"thread\":"<<e.thread<<",\"offset\":"<<e.offset<<",\"bytes\":"<<e.bytes<<",\"flags\":"<<e.flags<<",\"play_cursor\":"<<e.play_cursor<<",\"write_cursor\":"<<e.write_cursor<<",\"locked_ms\":"<<e.locked_ms<<",\"sample_hash\":"<<e.sample_hash<<'}';}out<<"]}";};
         for(const auto& [at,t]:retired)emit(at,t);for(const auto& [at,t]:traces)emit(at,t);out<<"],\"interface_handles\":"<<handles.report()<<",\"live_objects\":"<<objects.size()<<",\"active_traces\":"<<traces.size()<<",\"retired_traces\":"<<retired.size()<<'}';return out.str();
     }

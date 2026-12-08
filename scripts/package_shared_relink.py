@@ -41,7 +41,7 @@ def collect(build,target,output_name,kind,directory):
     return {kind+'/'+name:path for name,path in materials.items()}
 
 
-def package(artifacts,console,environment,flags):
+def package(artifacts,console,environment,flags,output=ROOT/'out/WA2-shared-relink.zip'):
     identity=hashlib.sha256(json.dumps(artifacts,sort_keys=True).encode()).hexdigest()[:16]
     directory=ROOT/'build/shared-relink'/identity;directory.mkdir(parents=True,exist_ok=True)
     materials={}
@@ -62,6 +62,7 @@ def package(artifacts,console,environment,flags):
         materials['licenses/wa2-subtitles/'+name]=ROOT/'third_party/wa2_subtitles'/name
     materials['MojoShader-LICENSE.txt']=ROOT/'tools/mojoshader-main/LICENSE.txt'
     materials['MojoShader-assembler-LICENSE.txt']=ROOT/'tools/mojoshader_assembler-main/LICENSE.txt'
+    materials['licenses/x87-math.txt']=ROOT/'third_party/x87_math/NOTICE.txt'
     for name,path in materials.items():
         destination=directory/name;destination.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(path,destination)
     relinks={}
@@ -83,7 +84,6 @@ def package(artifacts,console,environment,flags):
         'Windows: python shared_relink.py --target windows --zig /path/to/zig.exe --output WA2_SDL2_x64.exe\n'
         'For Android, replace lib/arm64-v8a/libwa2_android.so in an unsigned APK and align/sign it with your own SDK tools.\n'
         'No signing key or game PAK resources are included. This archive is not copied to the phone.\n')
-    output=ROOT/'out/WA2-shared-relink.zip'
     with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as archive:
         for name in records:archive.write(directory/name,name,compress_type=zipfile.ZIP_STORED if name.endswith('.tar.xz') else zipfile.ZIP_DEFLATED)
         archive.writestr('manifest.json',json.dumps(manifest,indent=2)+'\n');archive.writestr('README.txt',readme)

@@ -15,7 +15,7 @@ import struct
 import subprocess
 import sys
 import zipfile
-from package_shared_relink import collect
+from package_shared_relink import collect, package as package_main_relink
 from verify_special_contents import fresh,ROOT
 
 def sha(path):
@@ -39,17 +39,26 @@ def main():
         if archive.testzip() or any(name.lower().endswith(('.pak','.sav','.exe','.dat')) for name in archive.namelist()):raise ValueError('Invalid APK or unexpected game-resource payload')
         for name,expected in package['preserved_entries'].items():
             if hashlib.sha256(archive.read(name)).hexdigest()!=expected:raise ValueError('APK entry differs: '+name)
-    main_zip=ROOT/'out/WA2-shared-relink.zip'
+    version=package['version'];work=ROOT/'build/special-release'/version;work.mkdir(parents=True,exist_ok=True)
+    main_artifacts=proof['main_artifacts']
+    if main_artifacts['android']['sha256']!=package['preserved_entries']['lib/arm64-v8a/libwa2_android.so']:
+        raise ValueError('APK Main library differs from checked source')
+    for artifact in (*main_artifacts.values(),special):
+        if sha(Path(artifact['unstripped_file']))!=artifact['unstripped_sha256']:
+            raise ValueError('Host changed since the integrated build: '+artifact['unstripped_file'])
+    with (work/'main-relink.log').open('wb') as log:
+        hosts=dict(android=dict(file=str(apk),sha256=package['sha256'],bytes=apk.stat().st_size),
+                   windows={key:main_artifacts['windows'][key] for key in ('file','sha256','bytes')})
+        main_zip=package_main_relink(hosts,log,env,flags,work/'WA2-shared-relink.zip')
     with zipfile.ZipFile(main_zip) as archive:
         main_manifest=json.loads(archive.read('manifest.json'))
-        if not main_manifest['relink_recipe_verified'] or main_manifest['artifacts']['android']['sha256']!=package['base_apk_sha256']:raise ValueError('Main relink materials do not match the retained base APK')
+        if not main_manifest['relink_recipe_verified'] or main_manifest['artifacts']['android']['sha256']!=package['sha256']:raise ValueError('Main relink materials do not match the integrated APK')
         for name,info in main_manifest['materials'].items():
             if hashlib.sha256(archive.read(name)).hexdigest()!=info['sha256']:raise ValueError('Main relink material differs: '+name)
-        # Both modules use this exact FFmpeg build. Verify the retained Main
-        # source/config provenance before combining the two material sets.
+        # Both game modules use this exact FFmpeg build.
         for name in ('libavformat.a','libavcodec.a','libavutil.a','libswscale.a','libswresample.a'):
             if sha(ROOT/'tools/media-codec/arm64/lib'/name)!=main_manifest['materials']['android/archives/'+name]['sha256']:raise ValueError('Main/SC FFmpeg builds differ')
-    version=package['version'];work=ROOT/'build/special-release'/version;work.mkdir(parents=True,exist_ok=True);directory=work/'special';directory.mkdir(exist_ok=True)
+    directory=work/'special';directory.mkdir(exist_ok=True)
     materials=collect(ROOT/'build/shared-aot-android','actual_host/libwa2_special.so','libwa2_special.so','android',directory)
     materials['android/link.json']=directory/'android/link.json'
     for name in ('config.h','config_components.h','config.asm','ffbuild/config.mak'):
@@ -78,13 +87,13 @@ def main():
     dynamic=subprocess.run([str(llvm/'llvm-readelf.exe'),'-d',str(relinked)],env=env,creationflags=flags,capture_output=True,text=True,check=True,timeout=30).stdout
     if not re.search(r'\(SONAME\).*\[libwa2_special\.so\]',dynamic):raise ValueError('Relinked SC SONAME differs')
     records={name:dict(bytes=(directory/name).stat().st_size,sha256=sha(directory/name)) for name in materials}
-    manifest=dict(schema='wa2.special-release.v1',version=version,version_code=package['version_code'],apk=dict(name=apk.name,sha256=package['sha256'],bytes=apk.stat().st_size),native_libraries={name:digest for name,digest in package['preserved_entries'].items() if name.startswith('lib/')},main_relink=dict(name='main/WA2-shared-relink.zip',sha256=sha(main_zip),base_apk_sha256=package['base_apk_sha256']),special_materials=records,special_relink_verified=True,relinked_special_sha256=sha(relinked),matching_exports=True,elf_load_alignments=alignments,game_resources_included=False,private_analysis_included=False,game_launched=False,screen_access=False,whole_game_compatibility_verified=False)
+    manifest=dict(schema='wa2.special-release.v1',version=version,version_code=package['version_code'],apk=dict(name=apk.name,sha256=package['sha256'],bytes=apk.stat().st_size),native_libraries={name:digest for name,digest in package['preserved_entries'].items() if name.startswith('lib/')},main_relink=dict(name='main/WA2-shared-relink.zip',sha256=sha(main_zip),apk_sha256=package['sha256']),special_materials=records,special_relink_verified=True,relinked_special_sha256=sha(relinked),matching_exports=True,elf_load_alignments=alignments,game_resources_included=False,private_analysis_included=False,game_launched=False,screen_access=False,whole_game_compatibility_verified=False)
     output=ROOT/'out/releases'/version;output.mkdir(parents=True,exist_ok=True);bundle=output/('WA2-'+version+'-relink.zip')
     with zipfile.ZipFile(bundle,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as archive:
         archive.write(main_zip,'main/WA2-shared-relink.zip',compress_type=zipfile.ZIP_STORED)
         for name in materials:archive.write(directory/name,'special/'+name,compress_type=zipfile.ZIP_STORED if name.endswith('.tar.xz') else zipfile.ZIP_DEFLATED)
         archive.writestr('manifest.json',json.dumps(manifest,indent=2)+'\n')
-        archive.writestr('README.txt','Matching LGPL relink materials for the integrated Main + SC APK named in manifest.json.\nMain: extract main/WA2-shared-relink.zip and follow its README. The retained Main library is unchanged from that verified base APK.\nSC: extract this archive, then run: python special/shared_relink.py --target android --ndk /path/to/android-ndk-r27 --output libwa2_special.so\nRebuild compatible FFmpeg libraries from the included source/configuration and replace special/android/archives/libav*.a and libsw*.a before relinking.\nReplace the matching native library in an unsigned APK, then align/sign with your own tools and signing identity.\nNo signing keys, PAK resources, external SC captions or private analysis caches are included. Nothing is installed or launched by these relink recipes.\n')
+        archive.writestr('README.txt','Matching LGPL relink materials for the integrated Main + SC APK named in manifest.json.\nFor Main, extract main/WA2-shared-relink.zip and follow its README.\nFor SC, extract this archive and run python special/shared_relink.py --target android --ndk /path/to/android-ndk-r27 --output libwa2_special.so\nRebuild compatible FFmpeg libraries from the included source/configuration and replace special/android/archives/libav*.a and libsw*.a before relinking.\nReplace the matching native library in an unsigned APK, then align/sign with your own tools and signing identity.\n')
     tools=output/'WA2-SC-English-resource-tools.zip'
     with zipfile.ZipFile(tools,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as archive:
         for name in ('prepare_special_english_resources.py','prepare_special_english.py','special_mkv_subtitles.py'):archive.write(ROOT/'scripts'/name,'scripts/'+name)

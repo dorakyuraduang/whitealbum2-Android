@@ -75,7 +75,7 @@ def audited_base():
     return base, version + '-launcher.1', int(receipt['version_code']) + 1, expected
 
 
-def copy_runtime(base, destination, libraries):
+def copy_runtime(base, destination, libraries, main_artifact=None):
     preserved = {}
     with zipfile.ZipFile(base) as archive:
         for info in archive.infolist():
@@ -89,6 +89,11 @@ def copy_runtime(base, destination, libraries):
             digest = hashlib.sha256(content).hexdigest()
             if name in libraries and digest != libraries[name]:
                 raise ValueError(f'Base APK native library differs from the verified build: {name}')
+            if name=='lib/arm64-v8a/libwa2_android.so' and main_artifact:
+                content=Path(main_artifact['file']).read_bytes()
+                digest=hashlib.sha256(content).hexdigest()
+                if digest!=main_artifact['sha256']:
+                    raise ValueError('Main audio/game library changed after verification')
             destination.writestr(info, content)
             preserved[name] = digest
     if not libraries.keys() <= preserved.keys():
@@ -96,23 +101,24 @@ def copy_runtime(base, destination, libraries):
     return preserved
 
 
-def audited_special():
+def audited_game_modules():
     from verify_special_contents import fresh, RECEIPT
     proof = fresh()
     if not proof['same_special_sources_on_all_hosts'] or not proof['checks']['runtime']:
         raise ValueError('Special module lacks shared-source and import/storage checks')
-    artifact = proof['artifacts']['android']
-    return Path(artifact['file']), dict(artifact, verification_sha256=sha256(RECEIPT),
-        gameplay_validation=proof['android_gameplay_validation'])
+    verification = sha256(RECEIPT)
+    return tuple(dict(proof[key]['android'], verification_sha256=verification,
+                      gameplay_validation=proof['android_gameplay_validation'])
+                 for key in ('main_artifacts','artifacts'))
 
 
-def special_registered_natives(artifact):
+def registered_natives(artifact):
     """Audit hidden callbacks registered by the existing JNI_OnLoad services."""
     from verify_special_contents import RECEIPT
     proof = json.loads(RECEIPT.read_text())
     unstripped = Path(artifact['unstripped_file'])
     if sha256(unstripped) != artifact['unstripped_sha256']:
-        raise ValueError('Unstripped Special library changed before JNI registration audit')
+        raise ValueError('Unstripped game library changed before JNI registration audit')
     nm = ROOT/'tools/android-sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/windows-x86_64/bin/llvm-nm.exe'
     symbols = subprocess.run([str(nm),'--defined-only','--demangle',str(unstripped)],cwd=ROOT,
         creationflags=subprocess.CREATE_NO_WINDOW|subprocess.BELOW_NORMAL_PRIORITY_CLASS,
@@ -120,7 +126,7 @@ def special_registered_natives(artifact):
     lifecycle_path = 'android/native/frame_metrics_jni.cpp'
     lifecycle = (ROOT/lifecycle_path).read_text()
     if sha256(ROOT/lifecycle_path) != proof['source_sha256'][lifecycle_path] or 'initialize_services<JNIEnv>(env,services)' not in lifecycle or ' JNI_OnLoad(' not in lifecycle:
-        raise ValueError('Special JNI lifecycle differs from the compiled source contract')
+        raise ValueError('Game JNI lifecycle differs from the compiled source contract')
     result = {}
     for owner,method,signature,source,callback,initializer,native_symbol in (
         ('org.wa2.port.NativeWidgets','nativeEvent','(IIIIIIILjava/lang/String;)V','android/native/widgets_android.cpp',
@@ -173,7 +179,7 @@ def main():
     if args.english_captions is not None and not args.integrated:
         raise ValueError('--english-captions requires --integrated')
     caption_entries = english_caption_entries(args.english_captions)
-    special_library, special_info = audited_special() if args.with_special else (None, None)
+    main_info, special_info = audited_game_modules() if args.with_special else (None, None)
 
     key = args.keystore or ROOT / 'private/android-signing/wa2-native-dev.p12'
     if args.keystore is None and not key.is_file():
@@ -281,11 +287,11 @@ def main():
         run([javac, '-J-XX:ActiveProcessorCount=1', '-J-XX:+UseSerialGC', '-J-Xmx192m',
              '-J-Duser.language=en', '-encoding', 'UTF-8', '-source', '8', '-target', '8', '-parameters', '-classpath', api,
              '-d', classes, *java_sources])
-        special_jni = None
+        main_jni = special_jni = None
         if args.with_special:
             from verify_sdl_jni import verify as verify_jni
-            special_jni = verify_jni(classes, special_library, 'org/wa2/port', 1,
-                registered=special_registered_natives(special_info))
+            main_jni, special_jni = (verify_jni(classes, info['file'], 'org/wa2/port', 1,
+                                      registered=registered_natives(info)) for info in (main_info, special_info))
         bytecode = staging / 'launcher.jar'
         run([jar, '--create', '--file', bytecode, '-C', classes, '.'])
         run([*java, '-cp', tools / 'lib/d8.jar', 'com.android.tools.r8.D8',
@@ -300,7 +306,7 @@ def main():
             apk.write(dex / 'classes.dex', 'classes.dex', compress_type=zipfile.ZIP_DEFLATED)
             expected = set(resources_zip.namelist()) | {'classes.dex'}
             if args.integrated:
-                preserved = copy_runtime(base, apk, libraries)
+                preserved = copy_runtime(base, apk, libraries, main_info)
                 expected.update(preserved)
                 for name, content in caption_entries.items():
                     if name in expected:
@@ -310,7 +316,7 @@ def main():
                     expected.add(name)
                 if args.with_special:
                     special_entry = 'lib/arm64-v8a/libwa2_special.so'
-                    apk.write(special_library, special_entry, compress_type=zipfile.ZIP_DEFLATED)
+                    apk.write(special_info['file'], special_entry, compress_type=zipfile.ZIP_DEFLATED)
                     preserved[special_entry] = special_info['sha256']
                     expected.add(special_entry)
                     notice='assets/licenses/x87-math.txt'
@@ -363,6 +369,7 @@ def main():
                     base_apk_sha256=sha256(base) if args.integrated else None,
                     preserved_entries=preserved,
                     embedded_english_captions_sha256=preserved.get(ENGLISH_CAPTIONS_ENTRY),
+                    main_runtime=main_info, main_jni=main_jni,
                     special_contents=special_info,
                     special_jni=special_jni,
                     app_launched=False, passed=True)
@@ -373,7 +380,7 @@ def main():
             installation = install(receipt_path)
             print(json.dumps(dict(file=str(artifact),version=version,version_code=version_code,
                 sha256=info['sha256'],bytes=info['bytes'],special_contents_included=True,
-                original_main_runtime_preserved=True,installation=installation),indent=2),flush=True)
+                main_runtime_verified=main_jni['passed'],installation=installation),indent=2),flush=True)
         else:
             print(json.dumps(info, indent=2))
 

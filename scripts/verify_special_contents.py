@@ -9,9 +9,10 @@ import subprocess
 import sys
 
 from prepare_special_contents import ROOT, digest, write_json
+from verify_shared_package import common_sources
 
 RECEIPT = ROOT/'logs/special-aot-verification.json'
-CHECKS=('memory','runtime','codec','render','drawing','main_sprite','main_glyph','sort','io','save','main_save','main_thumbnail','weather','language','subtitle','fast','image','main_resource','pixel','music','optimization','main_ftol','main_text','main_music','main_profile','main_page','english','main_language','main_external')
+CHECKS=('memory','runtime','codec','sound','render','drawing','main_sprite','main_glyph','sort','io','save','main_save','main_thumbnail','weather','language','subtitle','fast','image','main_resource','pixel','music','optimization','main_ftol','main_text','main_music','main_profile','main_page','english','main_language','main_external')
 
 
 def source_bindings():
@@ -34,7 +35,9 @@ def source_bindings():
         'third_party/x87_math/UPSTREAM.json','scripts/verify_x87_transcendental.py',
         'logs/x87-transcendental-verification.json',
         'tools/WindowsRecompTool-main/src/pe.cpp','tools/WindowsRecompTool-main/src/resources.cpp'))
-    files.update(ROOT/name for name in ('port/native_resources.cpp','port/native_resources.hpp','port/native_vorbis.cpp','port/native_vorbis.hpp','third_party/stb/stb_vorbis.c','port/sprite_sort.cpp','port/sprite_sort.hpp'))
+    for directory in ('generated/shared-aot','generated/static-data','generated/graphics-abi','generated/codepages'):
+        files.update(p for p in (ROOT/directory).rglob('*') if p.suffix in ('.hpp','.inc','.cmake','.json'))
+    files.update(ROOT/name for name in ('config/release.json','scripts/verify_shared_package.py','port/audio.cpp','port/audio.hpp','port/audio_abi.hpp','port/audio_tables.inc','port/guest_api.hpp','tests/portable_sound_bridge.cpp','port/native_resources.cpp','port/native_resources.hpp','port/native_vorbis.cpp','port/native_vorbis.hpp','third_party/stb/stb_vorbis.c','port/sprite_sort.cpp','port/sprite_sort.hpp'))
     return {p.relative_to(ROOT).as_posix(): digest(p) for p in sorted(files)}
 
 
@@ -125,9 +128,9 @@ def fresh():
     for name, sha in proof['source_sha256'].items():
         if digest(ROOT/name) != sha:
             raise ValueError('Stale Special source verification: '+name)
-    for artifact in proof['artifacts'].values():
+    for artifact in (*proof['artifacts'].values(), *proof['main_artifacts'].values()):
         if digest(Path(artifact['file'])) != artifact['sha256']:
-            raise ValueError('Special artifact changed after verification')
+            raise ValueError('Game module changed after verification: '+artifact['file'])
     if 'scalar_math_notice' in proof and digest(Path(proof['scalar_math_notice']['file']))!=proof['scalar_math_notice']['sha256']:
         raise ValueError('Special scalar math license notice changed')
     for report in proof['checks'].values():
@@ -170,9 +173,9 @@ def main():
                 '-DCMAKE_BUILD_TYPE=MinSizeRel','-DCMAKE_EXPORT_COMPILE_COMMANDS=ON',
                 '-DWA2_SPECIAL_CONTENTS=ON','-DWA2_SPECIAL_CHECKS=ON',
                 '-DWA2_SHARED_SDL_ARCHIVE='+str(ROOT/'build/test-content-046/materials/windows/archives/libSDL2.a')])
-            run([cmake,'--build',win,'--target','wa2_special_memory_tests','wa2_special_runtime_tests','wa2_special_codec_tests','wa2_special_render_tests',
+            run([cmake,'--build',win,'--target','wa2_special_memory_tests','wa2_special_runtime_tests','wa2_special_codec_tests','wa2_special_sound_tests','wa2_special_render_tests',
                  'wa2_special_english_tests','wa2_special_main_language_tests','wa2_special_main_external_tests','wa2_special_drawing_tests','wa2_special_main_sprite_tests','wa2_special_main_glyph_tests','wa2_special_sort_tests','wa2_special_io_tests',
-                 'wa2_special_save_tests','wa2_special_main_save_tests','wa2_special_main_thumbnail_tests','wa2_special_weather_tests','wa2_special_language_tests','wa2_special_subtitle_tests','wa2_special_fast_tests','wa2_special_image_tests','wa2_special_main_resource_tests','wa2_special_pixel_tests','wa2_special_music_tests','wa2_special_optimization_tests','wa2_special_main_ftol_tests','wa2_special_main_text_tests','wa2_special_main_music_tests','wa2_special_main_profile_tests','wa2_special_main_page_tests','wa2_special_windows','--parallel','1'],7200)
+                 'wa2_special_save_tests','wa2_special_main_save_tests','wa2_special_main_thumbnail_tests','wa2_special_weather_tests','wa2_special_language_tests','wa2_special_subtitle_tests','wa2_special_fast_tests','wa2_special_image_tests','wa2_special_main_resource_tests','wa2_special_pixel_tests','wa2_special_music_tests','wa2_special_optimization_tests','wa2_special_main_ftol_tests','wa2_special_main_text_tests','wa2_special_main_music_tests','wa2_special_main_profile_tests','wa2_special_main_page_tests','wa2_native','wa2_special_windows','--parallel','1'],7200)
             for stem in CHECKS:
                 command=[win/f'shared_runtime/special/wa2_special_{stem}_tests.exe',ROOT/f'logs/special-{stem}-check.json']
                 if stem=='main_sprite':command.append('--correctness-only')
@@ -187,7 +190,7 @@ def main():
                 '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON','-DCMAKE_BUILD_TYPE=MinSizeRel',
                 '-DWA2_AOT_DIAGNOSTICS=OFF','-DWA2_SPECIAL_CONTENTS=ON','-DWA2_SPECIAL_CHECKS=OFF',
                 '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON'])
-            run([acmake,'--build',android,'--target','wa2_special','--parallel','1'],7200)
+            run([acmake,'--build',android,'--target','wa2_android','wa2_special','--parallel','1'],7200)
         manifest_path=ROOT/'generated/special-contents/aot/manifest.json'
         manifest=json.loads(manifest_path.read_text())
         from audit_special_callbacks import validated_cache
@@ -201,6 +204,9 @@ def main():
                   if name.endswith('.cpp') and name!='probe_oracle.cpp'}
         if windows_sources!=android_sources or windows_sources!=expected:
             raise ValueError('Windows/Android compiled different Special C++ source inventories')
+        common = common_sources(win)
+        if common!=common_sources(android) or str((ROOT/'port/audio.cpp').resolve()).lower() not in common:
+            raise ValueError('Windows/Android compiled different common game or audio sources')
         hot_policy=checked_hot_policy(win)
         if hot_policy!=checked_hot_policy(android):raise ValueError('Host hot optimization policies differ')
         if (manifest.get('measured_hot_entries')!=[0x43cb90,0x447f60,0x44aeb0] or
@@ -251,6 +257,8 @@ def main():
             path=ROOT/f'logs/special-{stem}-check.json';check=json.loads(path.read_text())
             if not check['passed'] or check['game_launched'] or check['screen_access']:
                 raise ValueError('Invalid Special headless verification')
+            if stem=='sound' and (check.get('meter_refill_profiles')!=3 or check.get('meter_refill_frames')!=1152000):
+                raise ValueError('Missing interleaved meter/refill PCM comparison')
             if stem=='optimization' and (check.get('integer_source_cases',0)<5000 or check.get('trig_source_cases',0)<100 or check.get('exact_layout_cases',0)<100 or check.get('actual_text_calls',0)<48 or check.get('actual_page_spans',0)<1 or check.get('actual_layout_hits',0)<1 or check.get('cache_guard_cases')!=18 or check.get('hot_scene_prefix_cases')!=24 or check.get('write_scope_guards')!=116):
                 raise ValueError('Missing actual SC text/cache/scalar source regression')
             if stem=='main_page' and not check.get('page_cache_capacity_checked'):
@@ -346,21 +354,34 @@ def main():
             raise ValueError('Missing verified Special sorting prefix')
         output=ROOT/'out/special-contents';output.mkdir(parents=True,exist_ok=True)
         strip=ndk/'toolchains/llvm/prebuilt/windows-x86_64/bin/llvm-strip.exe'
-        artifacts={}
-        for name,source in {'windows':win/'WA2_Special_SDL2_x64.exe','android':android/'actual_host/libwa2_special.so'}.items():
+        def stripped(source):
             target=output/source.name
             run([strip,'--strip-all','-o',target,source])
-            artifacts[name]=dict(file=str(target),sha256=digest(target),bytes=target.stat().st_size,
-                                 unstripped_file=str(source),unstripped_sha256=digest(source))
-        data=Path(artifacts['android']['file']).read_bytes()
+            return dict(file=str(target),sha256=digest(target),bytes=target.stat().st_size,
+                        unstripped_file=str(source),unstripped_sha256=digest(source))
+        artifacts=dict(windows=stripped(win/'WA2_Special_SDL2_x64.exe'),android=stripped(android/'actual_host/libwa2_special.so'))
+        main_artifacts=dict(windows=stripped(win/'WA2_SDL2_x64.exe'),android=stripped(android/'actual_host/libwa2_android.so'))
         notice=output/'X87-MATH-LICENSES.txt';notice.write_bytes((ROOT/'third_party/x87_math/NOTICE.txt').read_bytes())
-        if data[:5]!=b'\x7fELF\x02' or struct.unpack_from('<H',data,18)[0]!=183:
-            raise ValueError('Special library is not ELF64 ARM64')
-        offset=struct.unpack_from('<Q',data,32)[0];size,count=struct.unpack_from('<HH',data,54)
-        load_alignments=[struct.unpack_from('<Q',data,offset+n*size+48)[0] for n in range(count)
-                         if struct.unpack_from('<I',data,offset+n*size)[0]==1]
-        if not load_alignments or any(a<16384 for a in load_alignments):raise ValueError('Special ELF lacks 16 KiB load alignment')
+        def alignments(artifact):
+            data=Path(artifact['file']).read_bytes()
+            if data[:5]!=b'\x7fELF\x02' or struct.unpack_from('<H',data,18)[0]!=183:
+                raise ValueError('Game library is not ELF64 ARM64')
+            offset=struct.unpack_from('<Q',data,32)[0];size,count=struct.unpack_from('<HH',data,54)
+            values=[struct.unpack_from('<Q',data,offset+n*size+48)[0] for n in range(count)
+                    if struct.unpack_from('<I',data,offset+n*size)[0]==1]
+            if not values or min(values)<16384:raise ValueError('Game library lacks 16 KiB load alignment')
+            return values
+        load_alignments=alignments(artifacts['android'])
+        main_alignments=alignments(main_artifacts['android'])
         nm=ndk/'toolchains/llvm/prebuilt/windows-x86_64/bin/llvm-nm.exe'
+        for module in (artifacts,main_artifacts):
+            for binary in module.values():
+                if b'"meter_refill_overlaps":' not in Path(binary['file']).read_bytes():
+                    raise ValueError('Missing verified meter/refill adapter in '+binary['file'])
+        main_symbols=subprocess.run([str(nm),'--defined-only','--demangle',main_artifacts['android']['unstripped_file']],
+            cwd=ROOT,env=env,creationflags=flags,capture_output=True,check=True,timeout=60).stdout
+        if b'wa2::aot::f_' not in main_symbols or any(s in main_symbols for s in (b'wa2::special::f_',b'wr::Decoder::',b'shared_aot_oracle')):
+            raise ValueError('Unexpected static function set in Main Android module')
         symbol_audits={}
         for name,artifact in artifacts.items():
             # Zig's MinSizeRel PE has no public symbol table. Audit the actual
@@ -409,7 +430,9 @@ def main():
             recovered_jump_entries=len(callbacks['recovered_jump_entries']),shared_bulk_string_kernel=True,
             pending_transcendental_sites=manifest['pending_transcendental_sites'],
             supported_transcendental_sites=manifest['supported_transcendental_sites'],native_lzss_prefix=True,
-            source_sha256=source_bindings(),checks=checks,artifacts=artifacts,elf_load_alignments=load_alignments,symbol_audits=symbol_audits,
+            source_sha256=source_bindings() | {Path(p).relative_to(ROOT).as_posix():digest(Path(p)) for p in common},
+            checks=checks,artifacts=artifacts,main_artifacts=main_artifacts,elf_load_alignments=load_alignments,
+            main_elf_load_alignments=main_alignments,symbol_audits=symbol_audits,
             original_main_executable_opened=False,source_executable_executed=False,
             game_launched=False,screen_access=False,android_gameplay_validation='pending-user-controlled-run',
             android_performance_validation='pending-comparable-device-run',complete_gameplay_verified=False,passed=True)

@@ -6,8 +6,9 @@ The explicitly authorized `WA2_Special_cn.exe` has a separate SHA-bound input
 profile and one shared generated AOT source set for Windows and Android.
 `scripts/verify_special_contents.py` builds both hosts serially and runs only
 finite memory checks. `scripts/package_launcher.py --integrated --with-special`
-adds the verified module to the audited main APK, then attempts an in-place ADB
-installation without starting it. See [the Special Contents scope and commands](SPECIAL_CONTENTS.md).
+packages the verified Main and Special libraries together, then attempts an
+in-place ADB installation. Both modules must contain the current audio adapter.
+See [the Special Contents scope and commands](SPECIAL_CONTENTS.md).
 
 Add `--english-captions subtitles` to embed the original Todokanai v1.0.3.0
 audio-only captions in the Android APK. The supplied file is checked against
@@ -16,14 +17,12 @@ the publisher's SHA-256 and packaged with its BSD license.
 ### Preparing the integrated release
 
 After verification and APK installation, run `python scripts/package_special_release.py`.
-This uses the existing verified APK; it does not rebuild or install one. The
-matching retained Main relink archive must identify the APK's audited base, and
-all preserved APK entries and SC library hashes must match their receipts.
-It collects SC's actual Android link objects/archives and matching FFmpeg
-source/configuration, then verifies a hidden, below-normal-priority relink,
-public exports, SC SONAME and 16 KiB load alignment. No game is executed.
+This uses the existing verified APK and checks both packaged game library hashes.
+It collects each module's link inputs and matching FFmpeg source/configuration,
+relinks both Android libraries and the Main Windows host, and checks the SC
+exports, SONAME and 16 KiB load alignment.
 
-`out/releases/0.2.128-special-aot/` contains the combined Main/SC relink ZIP,
+`out/releases/<version>/` contains the combined Main/SC relink ZIP,
 the standalone English resource-tool ZIP and `SHA256SUMS.txt`; the APK remains
 at its verified `out/android/` path. Publish these four assets together. No PAK,
 external SC caption text, original EXE, signing key or analysis cache is included.
