@@ -41,4 +41,4 @@ artifacts does not establish complete gameplay or real-device compatibility.
 
 Original game resources and game-derived private build inputs have separate
 rights. They are not third-party open-source dependencies and must not be added
-to this repository or described as MIT-licensed assets.
+to this repository or described as covered by the project license.

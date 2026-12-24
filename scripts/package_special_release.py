@@ -16,6 +16,7 @@ import subprocess
 import sys
 import zipfile
 from package_shared_relink import collect, package as package_main_relink
+from project_notices import PROJECT_NOTICES, verify_shared_apk_notices
 from verify_special_contents import fresh,ROOT
 
 def sha(path):
@@ -37,6 +38,7 @@ def main():
     if special['sha256']!=package['preserved_entries']['lib/arm64-v8a/libwa2_special.so']:raise ValueError('APK SC library differs from checked source')
     with zipfile.ZipFile(apk) as archive:
         if archive.testzip() or any(name.lower().endswith(('.pak','.sav','.exe','.dat')) for name in archive.namelist()):raise ValueError('Invalid APK or unexpected game-resource payload')
+        verify_shared_apk_notices(archive)
         for name,expected in package['preserved_entries'].items():
             if hashlib.sha256(archive.read(name)).hexdigest()!=expected:raise ValueError('APK entry differs: '+name)
     version=package['version'];work=ROOT/'build/special-release'/version;work.mkdir(parents=True,exist_ok=True)
@@ -69,7 +71,17 @@ def main():
     materials['ffmpeg/ffmpeg-9.0.2.tar.xz']=ROOT/'tools/downloads/ffmpeg-9.0.2.tar.xz'
     expected=json.loads((ROOT/'logs/media-codec-arm64-build.json').read_text())['source']['ffmpeg_archive_sha256']
     if sha(materials['ffmpeg/ffmpeg-9.0.2.tar.xz'])!=expected:raise ValueError('Corresponding FFmpeg source changed')
-    materials.update({'shared_relink.py':ROOT/'scripts/shared_relink.py','build_media_codec.py':ROOT/'scripts/build_media_codec.py','config/media_codecs.json':ROOT/'config/media_codecs.json','LICENSE':ROOT/'LICENSE','NOTICE.md':ROOT/'NOTICE.md','THIRD_PARTY_NOTICES.md':ROOT/'THIRD_PARTY_NOTICES.md','SDL2-LICENSE.txt':ROOT/'tools/SDL-release-2.32.10/LICENSE.txt','MojoShader-LICENSE.txt':ROOT/'tools/mojoshader-main/LICENSE.txt','MojoShader-assembler-LICENSE.txt':ROOT/'tools/mojoshader_assembler-main/LICENSE.txt','licenses/x87-math.txt':ROOT/'third_party/x87_math/NOTICE.txt','licenses/stb-vorbis.txt':ROOT/'third_party/stb/stb_vorbis.c'})
+    materials.update(PROJECT_NOTICES)
+    materials.update({
+        'shared_relink.py': ROOT/'scripts/shared_relink.py',
+        'build_media_codec.py': ROOT/'scripts/build_media_codec.py',
+        'config/media_codecs.json': ROOT/'config/media_codecs.json',
+        'SDL2-LICENSE.txt': ROOT/'tools/SDL-release-2.32.10/LICENSE.txt',
+        'MojoShader-LICENSE.txt': ROOT/'tools/mojoshader-main/LICENSE.txt',
+        'MojoShader-assembler-LICENSE.txt': ROOT/'tools/mojoshader_assembler-main/LICENSE.txt',
+        'licenses/x87-math.txt': ROOT/'third_party/x87_math/NOTICE.txt',
+        'licenses/stb-vorbis.txt': ROOT/'third_party/stb/stb_vorbis.c',
+    })
     for name in ('LICENSE','FONT-NOTICE.txt','README.md','source.json'):materials['licenses/wa2-subtitles/'+name]=ROOT/'third_party/wa2_subtitles'/name
     for name,path in materials.items():
         destination=directory/name;destination.parent.mkdir(parents=True,exist_ok=True)

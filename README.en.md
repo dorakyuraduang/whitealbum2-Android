@@ -1,26 +1,26 @@
 # WHITE ALBUM2 Static Recompilation
 
-[简体中文](README.md) · **English**
+[简体中文](README.md) · **English** · [MIT + NO CLAUDE](LICENSE)
 
 A static-recompilation port for **Android ARM64**, using shared game logic
-across platforms. Current release: **0.2.128-special-aot** (version code 131).
+across platforms. Current release: **0.2.129-special-aot** (version code 132).
 One APK provides **Main / Special Contents (SC)** entries with separate resource
 folders and launcher settings. SC supports **Chinese, Japanese and English**.
 Supply your own original PAK resources; whole-archive extraction is not required.
 
-**[Download 0.2.128](https://github.com/dorakyuraduang/whitealbum2-Android/releases/tag/r0.2.128)** · [All releases](https://github.com/dorakyuraduang/whitealbum2-Android/releases)
+**[Download 0.2.129](https://github.com/dorakyuraduang/whitealbum2-Android/releases/tag/r0.2.129)** · [All releases](https://github.com/dorakyuraduang/whitealbum2-Android/releases)
 
-The integrated APK retains the Main `0.2.108-shared-aot` runtime and runs SC in
-a separate process. English SC uses the **Special Contents full patch v1.0**.
+The integrated APK includes Main and SC runtimes from the same build. SC runs
+in a separate process. English SC uses the **Special Contents full patch v1.0**.
 Complete English gameplay and on-phone caption synchronization still need manual
-verification. See the [release notes](docs/releases/0.2.128.md) and
+verification. See the [release notes](docs/releases/0.2.129.md) and
 [SC details](docs/SPECIAL_CONTENTS.md).
 
 ## Quick start
 
 Requirements: **Android 8.0+, ARM64 and OpenGL ES 3.0**.
 
-1. Install `WA2-arm64-0.2.128-special-aot.apk`. Update an existing installation
+1. Install `WA2-arm64-0.2.129-special-aot.apk`. Update an existing installation
    in place to retain its application data.
 2. Copy the corresponding game's complete resources to any folder on your phone.
    Keep Main's `IC` subfolder and use separate folders for Main and SC.
@@ -162,7 +162,7 @@ and can be translated before selection.
 - [Android setup](docs/ANDROID.md)
 - [Android launcher and runtime integration (Chinese)](docs/STANDALONE_LAUNCHER.md)
 - [SC languages, captions and builds (Chinese)](docs/SPECIAL_CONTENTS.md)
-- [0.2.128 release notes](docs/releases/0.2.128.md)
+- [0.2.129 release notes](docs/releases/0.2.129.md)
 - [Ukrainian resource preparation and captions](docs/UKRAINIAN_SUPPORT.md)
 - [External caption format](docs/EXTERNAL_SUBTITLES.en.md)
 - [Building](docs/BUILDING.md) / [Architecture](docs/ARCHITECTURE.md)
@@ -178,10 +178,16 @@ inputs; see the build documentation.
 
 ## License
 
-Original project code and documentation use [MIT](LICENSE). Original game and
-third-party content retain their own terms: see [NOTICE](NOTICE.md) and
-[third-party notices](THIRD_PARTY_NOTICES.md). Distributions statically linking
-FFmpeg must include matching relink materials, corresponding source and build
-configuration as described in the build documentation.
-This release includes `WA2-0.2.128-special-aot-relink.zip` for both Main and SC;
-phone installation needs only the APK. Asset hashes are in `SHA256SUMS.txt`.
+Original code and documentation on this branch use the source-available
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). Section 2 excludes Anthropic,
+its affiliates and systems such as Claude when operating for their benefit.
+
+Earlier releases retain their bundled terms, including the
+[MIT license for 0.2.129](https://github.com/dorakyuraduang/whitealbum2-Android/blob/r0.2.129/LICENSE).
+The game and third-party content retain their own terms. See the
+[license scope](NOTICE.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
+
+Distributions statically linking FFmpeg must include matching relink materials,
+corresponding source and build configuration as described in the build documentation.
+This release includes `WA2-0.2.129-special-aot-relink.zip` for both Main and SC.
+Phone installation needs only the APK. Asset hashes are in `SHA256SUMS.txt`.

@@ -13,6 +13,7 @@ import subprocess
 import sys
 import zipfile
 from build_native_hosts import ROOT,digest
+from project_notices import PROJECT_NOTICES
 
 
 def collect(build,target,host,directory):
@@ -67,6 +68,7 @@ def package(directory,applications,run,inspect):
                 path=directory/member;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data);recovered.append(member)
             if name=='config.h' and digest(path)!=proof['config_sha256']:raise ValueError('Native codec configuration changed')
             materials[member]=path
+    materials.update(PROJECT_NOTICES)
     materials['native_relink.py']=ROOT/'scripts/native_relink.py'
     materials['build_media_codec.py']=ROOT/'scripts/build_media_codec.py'
     materials['ffmpeg/ffmpeg-9.0.2.tar.xz']=ROOT/'tools/downloads/ffmpeg-9.0.2.tar.xz'

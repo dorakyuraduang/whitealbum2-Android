@@ -27,5 +27,6 @@ and [the architecture](docs/ARCHITECTURE.md) before changing code.
 
 Describe the trigger, resulting behavior and validation in a pull request.
 State device/gameplay verification separately from compilation and memory
-checks. Contributions to newly authored project files use the root MIT license;
-preserve dependency licenses and do not submit code you cannot license.
+checks. Submit original project contributions under the
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). Preserve dependency licenses
+and submit only work you have permission to license under the applicable terms.

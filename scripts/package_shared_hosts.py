@@ -17,6 +17,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from prepare_shared_text_flow import prepare as prepare_text_flow
 from package_shared_relink import package as package_relink
+from project_notices import PROJECT_NOTICES, SHARED_APK_NOTICES
 
 ROOT=Path(__file__).resolve().parents[1]
 NS='http://schemas.android.com/apk/res/android'
@@ -83,7 +84,7 @@ def main():
     for name in ('TEMP','TMP','ZIG_GLOBAL_CACHE_DIR','ZIG_LOCAL_CACHE_DIR'):Path(env[name]).mkdir(parents=True,exist_ok=True)
     tracked=[Path(__file__),ROOT/'scripts/package_shared_relink.py',ROOT/'scripts/shared_relink.py',
         ROOT/'scripts/verify_shared_package.py',ROOT/'scripts/verify_sdl_jni.py',ROOT/'tests/apk_install_rules.py',ROOT/'config/release.json',ROOT/'android/app/src/main/AndroidManifest.xml',ROOT/'android/CMakeLists.txt',
-        ROOT/'LICENSE',ROOT/'NOTICE.md',ROOT/'THIRD_PARTY_NOTICES.md',
+        ROOT/'scripts/project_notices.py', *PROJECT_NOTICES.values(),
         ROOT/'scripts/package_android.py',ROOT/'scripts/build_android.py',ROOT/'scripts/verify_android_apk.py',
         ROOT/'third_party/ffmpeg/NOTICE.txt',ROOT/'third_party/ffmpeg/COPYING.LGPLv2.1',ROOT/'tools/mojoshader-main/LICENSE.txt',
         ROOT/'tools/mojoshader_assembler-main/LICENSE.txt',ROOT/'tools/SDL-release-2.32.10/LICENSE.txt',ROOT/'third_party/stb/stb_vorbis.c']
@@ -145,9 +146,9 @@ def main():
                 apk.writestr(info.filename,res.read(info),compress_type=compression)
             for path in dex.glob('classes*.dex'):apk.write(path,path.name)
             for name,path in libraries.items():apk.write(path,'lib/arm64-v8a/'+name)
+            for name, path in SHARED_APK_NOTICES.items():
+                apk.write(path, name)
             for path,name in ((ROOT/'third_party/ffmpeg/COPYING.LGPLv2.1','FFmpeg-LGPL-2.1.txt'),
-                (ROOT/'LICENSE','WA2-Shared-Recomp-MIT.txt'),(ROOT/'NOTICE.md','WA2-Shared-Recomp-NOTICE.md'),
-                (ROOT/'THIRD_PARTY_NOTICES.md','THIRD_PARTY_NOTICES.md'),
                 (ROOT/'third_party/ffmpeg/NOTICE.txt','FFmpeg-NOTICE.txt'),(ROOT/'tools/SDL-release-2.32.10/LICENSE.txt','SDL2-LICENSE.txt'),
                 (ROOT/'tools/mojoshader-main/LICENSE.txt','MojoShader-LICENSE.txt'),
                 (ROOT/'tools/mojoshader_assembler-main/LICENSE.txt','MojoShader-assembler-LICENSE.txt')):apk.write(path,'assets/licenses/'+name)
@@ -219,6 +220,8 @@ def main():
         replacement_destination=output/'android'/('WA2-'+release['name']+'-replace-native.apk')
         publish_file(replacement_signed,replacement_destination);status['native_replacement']['file']=str(replacement_destination)
         notices=output/'licenses/wa2-subtitles';notices.mkdir(parents=True,exist_ok=True)
+        for name, path in PROJECT_NOTICES.items():
+            publish_file(path, output/'licenses'/name)
         for name in ('LICENSE','FONT-NOTICE.txt','README.md','source.json'):
             publish_file(ROOT/'third_party/wa2_subtitles'/name,notices/name)
         resource_copy=ROOT/'res/WA2_SDL2_x64.exe'

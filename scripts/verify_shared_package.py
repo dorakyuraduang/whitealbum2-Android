@@ -8,6 +8,7 @@ import re
 import struct
 import subprocess
 import zipfile
+from project_notices import verify_shared_apk_notices
 
 ROOT=Path(__file__).resolve().parents[1]
 COMMON_TARGETS=('wa2_shared_aot.dir','wa2_function_process.dir','wa2_shared_audio.dir','wa2_aot_memory.dir',
@@ -72,6 +73,7 @@ def verify(status,publish=False):
     with zipfile.ZipFile(apk) as package:
         names=package.namelist()
         if len(names)!=len(set(names)) or package.testzip() is not None:raise ValueError('Duplicate or damaged APK entry')
+        verify_shared_apk_notices(package)
         if any(name.lower().endswith(('.pak','.exe','.tga','.bmp','.ogg','.wmv')) for name in names):raise ValueError('Game resources in APK')
         dex=package.read('classes.dex')
         for value in (b'dex\n',b'Lorg/wa2/port/LauncherActivity;',b'Lorg/wa2/port/LaunchSettings;',b'Lorg/wa2/port/Wa2Activity;',b'Lorg/wa2/port/FrameHud;',b'Lorg/wa2/port/ResourceDirectory;',

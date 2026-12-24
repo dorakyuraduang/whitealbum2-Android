@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from build_native_hosts import ROOT,digest,fresh,native_ui,codecs
 from package_native_relink import package as package_relink
+from project_notices import PROJECT_NOTICES
 from verify_shared_package import verify_resource_table
 
 NS='http://schemas.android.com/apk/res/android'
@@ -54,7 +55,7 @@ def main():
     directory=ROOT/'build/native-preview-package'/digest(core_path)[:16];directory.mkdir(parents=True,exist_ok=True)
     output=ROOT/'out/native-development';output.mkdir(parents=True,exist_ok=True)
     bindings={Path(__file__).relative_to(ROOT).as_posix():digest(Path(__file__))}
-    for path in (ROOT/'scripts/verify_shared_package.py',ROOT/'third_party/stb/stb_vorbis.c',
+    for path in (ROOT/'scripts/verify_shared_package.py',ROOT/'scripts/project_notices.py',ROOT/'third_party/stb/stb_vorbis.c',
             ROOT/'scripts/package_native_relink.py',ROOT/'scripts/native_relink.py',ROOT/'scripts/build_media_codec.py'):
         bindings[path.relative_to(ROOT).as_posix()]=digest(path)
     for report in production.values():bindings.update(report['source_sha256'])
@@ -108,8 +109,12 @@ def main():
         compiled=directory/'compiled-resources.zip';resources=directory/'resources.apk'
         run([bt/'aapt2.exe','compile','--no-crunch','--dir',ROOT/'android/app/src/main/res','-o',compiled])
         run([bt/'aapt2.exe','link','--manifest',manifest_path,'-I',api,compiled,'-o',resources])
-        notices=[(ROOT/'LICENSE','MIT.txt'),(ROOT/'NOTICE.md','NOTICE.md'),(ROOT/'THIRD_PARTY_NOTICES.md','THIRD_PARTY_NOTICES.md'),
-            (ROOT/'tools/SDL-release-2.32.10/LICENSE.txt','SDL2-LICENSE.txt'),(ROOT/'third_party/ffmpeg/COPYING.LGPLv2.1','FFmpeg-LGPL-2.1.txt'),(ROOT/'third_party/ffmpeg/NOTICE.txt','FFmpeg-NOTICE.txt')]
+        notices = [(path, name) for name, path in PROJECT_NOTICES.items()]
+        notices.extend([
+            (ROOT/'tools/SDL-release-2.32.10/LICENSE.txt', 'SDL2-LICENSE.txt'),
+            (ROOT/'third_party/ffmpeg/COPYING.LGPLv2.1', 'FFmpeg-LGPL-2.1.txt'),
+            (ROOT/'third_party/ffmpeg/NOTICE.txt', 'FFmpeg-NOTICE.txt'),
+        ])
         for name in ('LICENSE','FONT-NOTICE.txt','README.md','source.json'):notices.append((ROOT/'third_party/wa2_subtitles'/name,'wa2-subtitles/'+name))
         for path,_ in notices:bindings[path.relative_to(ROOT).as_posix()]=digest(path)
         unsigned=directory/'unsigned.apk'

@@ -255,8 +255,8 @@ actual desktop/GLES rendering remains unverified under the development limits.
 This repository publishes authored runtime, adapters, native components,
 generators and checks. Original game files, cached CFG/instruction translations,
 generated game bodies, initial RAM and historical binary check inputs are not
-included and are not MIT-licensed. **A fresh public checkout is not a standalone
-buildable copy of the full game.** Do not download someone else's game image or
+included or covered by the [project license](../LICENSE). **A fresh public
+checkout is not a standalone buildable copy of the full game.** Do not download someone else's game image or
 claim that the source license grants game redistribution rights.
 
 The shared host workflow requires authorized pre-existing local build inputs at

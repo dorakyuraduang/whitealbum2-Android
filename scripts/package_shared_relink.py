@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import zipfile
+from project_notices import PROJECT_NOTICES
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -44,7 +45,7 @@ def collect(build,target,output_name,kind,directory):
 def package(artifacts,console,environment,flags,output=ROOT/'out/WA2-shared-relink.zip'):
     identity=hashlib.sha256(json.dumps(artifacts,sort_keys=True).encode()).hexdigest()[:16]
     directory=ROOT/'build/shared-relink'/identity;directory.mkdir(parents=True,exist_ok=True)
-    materials={}
+    materials=dict(PROJECT_NOTICES)
     materials.update(collect(ROOT/'build/shared-aot-android','actual_host/libwa2_android.so','libwa2_android.so','android',directory))
     materials.update(collect(ROOT/'build/shared-host-win64','WA2_SDL2_x64.exe','WA2_SDL2_x64.exe','windows',directory))
     for host,codec in (('android','arm64'),('windows','windows')):

@@ -1,18 +1,18 @@
 # WHITE ALBUM2 静态重编译
 
-**简体中文** · [English](README.en.md)
+**简体中文** · [English](README.en.md) · [MIT + NO CLAUDE](LICENSE)
 
-面向 **Android ARM64** 的静态重编译移植，各平台共用游戏逻辑。当前发行版本：**0.2.128-special-aot**（版本码 131）。一个 APK 提供 **本体 / Special Contents（SC）** 两个入口，分别保存资源目录和启动配置。游戏资源需自行准备，直接读取原版 PAK，无需批量解包。
+面向 **Android ARM64** 的静态重编译移植，各平台共用游戏逻辑。当前发行版本：**0.2.129-special-aot**（版本码 132）。一个 APK 提供 **本体 / Special Contents（SC）** 两个入口，分别保存资源目录和启动配置。游戏资源需自行准备，直接读取原版 PAK，无需批量解包。
 
-**[下载 0.2.128](https://github.com/dorakyuraduang/whitealbum2-Android/releases/tag/r0.2.128)** · [全部发行](https://github.com/dorakyuraduang/whitealbum2-Android/releases)
+**[下载 0.2.129](https://github.com/dorakyuraduang/whitealbum2-Android/releases/tag/r0.2.129)** · [全部发行](https://github.com/dorakyuraduang/whitealbum2-Android/releases)
 
-SC 支持**中文、日文、English**，提供 FPS 显示、60 FPS 限制、长按快进和补充字幕设置。英文支持对应 **Special Contents full patch v1.0**，字幕按所选版本自动读取。整合包保留本体 `0.2.108-shared-aot` 运行库，SC 使用独立进程；完整英文流程和手机字幕同步仍待手动确认。更新内容见[发行说明](docs/releases/0.2.128.md)，构建及存档隔离见 [Special Contents](docs/SPECIAL_CONTENTS.md)。
+SC 支持**中文、日文、English**，提供 FPS 显示、60 FPS 限制、长按快进和补充字幕设置。英文支持对应 **Special Contents full patch v1.0**，字幕按所选版本自动读取。整合包使用同一次构建的本体和 SC 运行库，SC 在独立进程中运行。完整英文流程和手机字幕同步仍待手动确认。更新内容见[发行说明](docs/releases/0.2.129.md)，构建及存档隔离见 [Special Contents](docs/SPECIAL_CONTENTS.md)。
 
 ## 快速启动
 
 要求：**Android 8.0 及以上、ARM64、OpenGL ES 3.0**。
 
-1. 安装 `WA2-arm64-0.2.128-special-aot.apk`。更新旧版时原位覆盖安装，保留应用数据。
+1. 安装 `WA2-arm64-0.2.129-special-aot.apk`。更新旧版时原位覆盖安装，保留应用数据。
 2. 将对应作品的完整游戏资源复制到手机的任意文件夹，本体保留原有 `IC` 子目录。两部作品分别使用各自的资源文件夹。**文件夹名称不限，PAK 不用解压。**
 3. 打开应用，先选择 **本体** 或 **SC** 配置，再选择对应游戏文件夹并授予读写权限。
 4. 选择游戏语言，按需开启帧数显示、限制为 60 FPS（默认关闭）、长按快进或补充字幕，然后点击 **“开始游戏”**。
@@ -102,7 +102,7 @@ SC 不提供全部解锁测试模式。
 - [Android 安装与目录授权](docs/ANDROID.md)
 - [安卓启动入口与运行模块接入](docs/STANDALONE_LAUNCHER.md)
 - [SC 语言、字幕与构建](docs/SPECIAL_CONTENTS.md)
-- [0.2.128 发行说明](docs/releases/0.2.128.md)
+- [0.2.129 发行说明](docs/releases/0.2.129.md)
 - [游戏语言与汉化补丁适配](docs/LANGUAGE_RESOURCES.md)
 - [乌克兰语资源打包与字幕使用](docs/UKRAINIAN_SUPPORT.md)
 - [外置字幕规则（中文）](docs/EXTERNAL_SUBTITLES.md) / [English](docs/EXTERNAL_SUBTITLES.en.md)
@@ -114,5 +114,8 @@ SC 不提供全部解锁测试模式。
 
 ## 许可
 
-原创代码与文档采用 [MIT](LICENSE)，原游戏及第三方内容遵循各自许可，见 [NOTICE](NOTICE.md) 和 [第三方声明](THIRD_PARTY_NOTICES.md)。分发静态链接 FFmpeg 的程序时，需同时提供匹配的重新链接材料及对应源码、配置，详见构建文档。
-本次发行附带 `WA2-0.2.128-special-aot-relink.zip`，同时覆盖本体和 SC。普通安装只需 APK。附件哈希见 `SHA256SUMS.txt`。
+当前分支的原创代码与文档采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE) 源码可用许可。第 2 条将 Anthropic、其关联方及为其利益运行的 Claude 等系统排除在授权范围之外。
+
+已发布的版本按各自随附的许可分发，包括 [0.2.129 的 MIT 许可](https://github.com/dorakyuraduang/whitealbum2-Android/blob/r0.2.129/LICENSE)。原游戏和第三方内容遵循各自许可，见 [许可范围](NOTICE.md) 和 [第三方声明](THIRD_PARTY_NOTICES.md)。
+
+分发静态链接 FFmpeg 的程序时，需同时提供匹配的重新链接材料及对应源码、配置，详见构建文档。本次发行附带 `WA2-0.2.129-special-aot-relink.zip`，同时覆盖本体和 SC。普通安装只需 APK。附件哈希见 `SHA256SUMS.txt`。

@@ -13,6 +13,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 from android_source_sets import java_sources as game_java_sources
+from project_notices import SHARED_APK_NOTICES
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,9 +78,18 @@ def audited_base():
 
 def copy_runtime(base, destination, libraries, main_artifact=None):
     preserved = {}
+    notices = {name: path.read_bytes() for name, path in SHARED_APK_NOTICES.items()}
     with zipfile.ZipFile(base) as archive:
         for info in archive.infolist():
             name = info.filename
+            # The verified base can predate the current project license. Keep
+            # its MIT grant scoped to the old Main library only when reused.
+            if name == 'assets/licenses/WA2-Shared-Recomp-MIT.txt':
+                if not main_artifact:
+                    notices['assets/licenses/libwa2_android.so/MIT.txt'] = archive.read(info)
+                continue
+            if name in SHARED_APK_NOTICES:
+                continue
             if name not in libraries and not name.startswith('assets/licenses/'):
                 if (name in {'AndroidManifest.xml', 'classes.dex', 'resources.arsc'}
                         or name.startswith(('META-INF/', 'res/'))):
@@ -98,6 +108,9 @@ def copy_runtime(base, destination, libraries, main_artifact=None):
             preserved[name] = digest
     if not libraries.keys() <= preserved.keys():
         raise ValueError('Base APK is missing the verified shared runtime')
+    for name, content in notices.items():
+        destination.writestr(name, content, compress_type=zipfile.ZIP_DEFLATED)
+        preserved[name] = hashlib.sha256(content).hexdigest()
     return preserved
 
 

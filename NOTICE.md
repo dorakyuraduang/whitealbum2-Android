@@ -1,17 +1,22 @@
 # License scope and provenance
 
-The root MIT license covers newly authored project code and documentation only.
-It does not replace notices supplied by dependencies and does not grant rights
+The root [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) covers original project
+code and documentation only. It uses [The Shop's template](https://github.com/the-shop/mitnc)
+with the project's copyright notice. Redistributors must carry forward the
+notices and exclusions specified in Sections 1 and 2. Copies previously
+distributed under MIT, including [r0.2.129](https://github.com/dorakyuraduang/whitealbum2-Android/blob/r0.2.129/LICENSE),
+retain their original terms.
+
+Dependencies retain their own notices. The project license grants no rights
 to WHITE ALBUM2, its executable, translation patches, scripts, music, artwork,
-fonts, videos, save files or trademarks. This is an unofficial development
-project; it is not endorsed by the game's rights holders.
+fonts, videos, save files or trademarks. This unofficial project has no
+endorsement from the game's rights holders.
 
 Generated translations of game functions, cached analysis, initial executable
 memory and raw instruction snapshots are separate game-derived inputs. They
-are intentionally omitted from the public source repository and are not
-relicensed under MIT. A local development checkout may contain these inputs;
-their presence does not make them part of the public license grant. You must
-supply authorized inputs and game resources yourself to build or run a host.
+are intentionally omitted from the public source repository and fall outside
+the project license, even when present in a local development checkout.
+You must supply authorized inputs and game resources yourself to build or run a host.
 
 The checked native replacements preserve observed function contracts. The
 project does not claim authorship of the original game's code or algorithms.
@@ -23,8 +28,8 @@ changes to the allocator and compatibility runtime are provided under the same
 license; see the upstream notice alongside those files.
 
 SDL, MojoShader, stb_vorbis and FFmpeg retain their own licenses. See
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). In particular, the MIT license
-of this project does not remove LGPL obligations for a linked FFmpeg build.
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). LGPL obligations apply to
+linked FFmpeg builds independently of the project license.
 
 The separately licensed main-story caption data from nxs7's
 WA2-CHS-Subtitle-Patch is included under its upstream MIT terms, preserved in
