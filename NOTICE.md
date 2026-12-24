@@ -1,15 +1,23 @@
 # License scope and provenance
 
-The [WA2 Noncommercial + NO CLAUDE License 1.0](LICENSE) covers the project's
+The [WA2 Noncommercial + NO CLAUDE License 1.1](LICENSE) covers the project's
 original code and documentation, including those portions in compiled and
 modified versions. This custom source-available license retains Section 2 of
 [The Shop's MITNC-1.0](https://github.com/the-shop/mitnc/blob/main/LICENSE)
 and limits the grant to noncommercial use. Redistributors must include the
-copyright notice and full license and preserve both restrictions.
+copyright notice and full license and preserve the conditions in Sections 2–4.
+
+**Keep original game files separate from the port.** Players must obtain
+WHITE ALBUM2 and Special Contents resources lawfully and use them within
+their rights. Section 4 prohibits bundling original executables, PAKs or
+extracted game assets with this project or modified versions, even for free.
+You bear responsibility under applicable law for your own violations,
+including unauthorized acquisition, use or redistribution of game files.
 
 Copies previously distributed under the
-[MIT license for r0.2.129](https://github.com/dorakyuraduang/whitealbum2-Android/blob/r0.2.129/LICENSE)
-or [MITNC-1.0](https://github.com/dorakyuraduang/whitealbum2-Android/blob/5830cbdf0f4df67e06b13288f951ee2d60f4229c/LICENSE)
+[MIT license for r0.2.129](https://github.com/dorakyuraduang/whitealbum2-Android/blob/r0.2.129/LICENSE),
+[MITNC-1.0](https://github.com/dorakyuraduang/whitealbum2-Android/blob/5830cbdf0f4df67e06b13288f951ee2d60f4229c/LICENSE)
+or the [WA2 license 1.0](https://github.com/dorakyuraduang/whitealbum2-Android/blob/6d0bfa490407cfd717ce53be67c2fffb745bce46/LICENSE)
 retain their original terms.
 
 Dependencies retain their own notices. The project license grants no rights

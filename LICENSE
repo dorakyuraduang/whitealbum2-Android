@@ -1,5 +1,5 @@
-WA2 Noncommercial + NO CLAUDE License 1.0
-SPDX-License-Identifier: LicenseRef-WA2-Noncommercial-NoClaude-1.0
+WA2 Noncommercial + NO CLAUDE License 1.1
+SPDX-License-Identifier: LicenseRef-WA2-Noncommercial-NoClaude-1.1
 
 Copyright (c) 2026 WA2 Shared Recomp contributors
 
@@ -16,7 +16,7 @@ noncommercial purposes under Section 3, subject to all terms below.
    Include the copyright notice and this entire license with all copies
    or substantial portions of the Work. Any redistribution, sublicense
    or derivative work (including trained weights, datasets or benchmarks
-   derived from the Work) must remain subject to Sections 2 and 3.
+   derived from the Work) must remain subject to Sections 2, 3 and 4.
    Any purported license or sublicense to an Excluded Party is void.
 
 2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.
@@ -95,7 +95,26 @@ noncommercial purposes under Section 3, subject to all terms below.
    ads does not by itself count as monetization by a distributor who
    receives no benefit from those ads.
 
-4. SEPARATE RIGHTS.
+4. ORIGINAL GAME FILES AND RESPONSIBILITY.
+   (a) To run WHITE ALBUM2 or Special Contents, you must obtain the
+       required game files separately through lawful channels and use
+       them only as permitted by applicable law and your authorization.
+       Keep the game resources outside the application package.
+
+   (b) You may not embed original game files in the Work or bundle them
+       with the Work or any modified version, even when sharing for free.
+       This applies to APKs, installers, archives and separate downloads
+       offered together as a set. It covers all or part of the original
+       executables, PAK archives, scripts, images, music, voice recordings,
+       videos and other game assets, including extracted, renamed or
+       repackaged copies.
+
+   (c) You are responsible under applicable law for any infringement,
+       claims or losses arising from your violation of this section.
+       Nothing in this license excludes or transfers liability where
+       applicable law forbids doing so.
+
+5. SEPARATE RIGHTS.
    This license grants no rights to the original game or its assets.
    Third-party components remain subject to their respective licenses.
    Nothing here limits rights you hold independently under applicable
@@ -104,7 +123,7 @@ noncommercial purposes under Section 3, subject to all terms below.
    with a modified library and reverse engineer it to debug such changes
    to the extent required by the applicable LGPL.
 
-5. DISCLAIMER.
+6. DISCLAIMER.
    THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.

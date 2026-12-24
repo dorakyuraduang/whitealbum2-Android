@@ -2,9 +2,13 @@
 
 **简体中文** · [English](README.en.md) · [仅限非商业使用 + NO CLAUDE](LICENSE)
 
-面向 **Android ARM64** 的静态重编译移植，各平台共用游戏逻辑。当前发行版本：**0.2.129-special-aot**（版本码 132）。一个 APK 提供 **本体 / Special Contents（SC）** 两个入口，分别保存资源目录和启动配置。游戏资源需自行准备，直接读取原版 PAK，无需批量解包。
+面向 **Android ARM64** 的静态重编译移植，各平台共用游戏逻辑。当前发行版本：**0.2.129-special-aot**（版本码 132）。一个 APK 提供 **本体 / Special Contents（SC）** 两个入口，分别保存资源目录和启动配置。程序直接读取原版 PAK，无需批量解包。
 
 **[下载 0.2.129](https://github.com/dorakyuraduang/whitealbum2-Android/releases/tag/r0.2.129)** · [全部发行](https://github.com/dorakyuraduang/whitealbum2-Android/releases)
+
+> **游戏资源须自行通过合法渠道获取，并在授权范围内使用。** 请将本体和 SC 的资源分别存放在手机上，启动时选择对应的资源文件夹。
+>
+> **禁止捆绑原游戏文件，免费分享也不例外。** 不得将原版 EXE、PAK、解包素材等放入 APK、安装包或整合包，也不得将这些文件单独打包后与本项目或其修改版一起分发。因你违规打包、分发或未经授权获取、使用游戏资源引发的纠纷及损失，由你依法承担相应责任。详见[许可第 4 条](LICENSE)。
 
 SC 支持**中文、日文、English**，提供 FPS 显示、60 FPS 限制、长按快进和补充字幕设置。英文支持对应 **Special Contents full patch v1.0**，字幕按所选版本自动读取。整合包使用同一次构建的本体和 SC 运行库，SC 在独立进程中运行。完整英文流程和手机字幕同步仍待手动确认。更新内容见[发行说明](docs/releases/0.2.129.md)，构建及存档隔离见 [Special Contents](docs/SPECIAL_CONTENTS.md)。
 
@@ -116,7 +120,7 @@ SC 不提供全部解锁测试模式。
 
 **禁止利用本项目或修改版直接或间接牟利。** 不得出售 APK 或含有本项目的整合包，不得收取下载费、安装费或更新费。禁止要求用户付费入群或打赏才能下载或解锁功能，也禁止通过广告或推广链接变现。
 
-当前分支的原创代码与文档采用 [WA2 非商业使用 + NO CLAUDE 许可 1.0](LICENSE)。在遵守许可的前提下，可以个人游玩、学习、修改和免费分享。分发源码、安装包或修改版时，请随附版权声明和完整许可。第 2 条将 Anthropic、其关联方及为其利益运行的 Claude 等系统排除在授权范围之外。
+当前分支的原创代码与文档采用 [WA2 非商业使用 + NO CLAUDE 许可 1.1](LICENSE)。在遵守许可的前提下，可以个人游玩、学习、修改和免费分享。分发源码、安装包或修改版时，请随附版权声明和完整许可。第 2 条将 Anthropic、其关联方及为其利益运行的 Claude 等系统排除在授权范围之外。
 
 已发布的版本按各自随附的许可分发，包括 [0.2.129 的 MIT 许可](https://github.com/dorakyuraduang/whitealbum2-Android/blob/r0.2.129/LICENSE)。原游戏和第三方内容遵循各自许可，见 [许可范围](NOTICE.md) 和 [第三方声明](THIRD_PARTY_NOTICES.md)。
 

@@ -28,7 +28,8 @@ and [the architecture](docs/ARCHITECTURE.md) before changing code.
 Describe the trigger, resulting behavior and validation in a pull request.
 State device/gameplay verification separately from compilation and memory
 checks. Submit original project contributions under the
-[WA2 Noncommercial + NO CLAUDE License 1.0](LICENSE). Keep both the NO CLAUDE
-and noncommercial restrictions in redistributions and modified versions.
+[WA2 Noncommercial + NO CLAUDE License 1.1](LICENSE). Keep the NO CLAUDE,
+noncommercial and game-file restrictions in redistributions and modified
+versions. Never bundle original game files with the port, even for free.
 Preserve dependency licenses and submit only work you have permission to
 license under the applicable terms.

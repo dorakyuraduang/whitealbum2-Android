@@ -2,6 +2,8 @@
 
 独立的 Windows x64 图形工具。双击 `WA2_PAK_Tool-1.2.0.exe` 即可使用，无需安装 Python、运行游戏或提供游戏 EXE。工具不附带游戏资源。
 
+请自行通过合法渠道获取游戏资源，仅在授权范围内处理文件。禁止将原游戏文件、解包素材或重打包的资源随工具、移植程序或其修改版一同分发，即使免费分享也不例外。因你违规打包、分发或未经授权使用资源而产生的相应责任，由你依法承担。
+
 首次启动默认 **English**。顶部 **Language** 下拉框可选择英文、简体中文、繁体中文、日语、韩语、乌克兰语、俄语、法语、德语、西班牙语、葡萄牙语，共 11 种语言。切换立即生效，并记住上次选择；缺少或无法识别偏好时使用英文。
 
 界面、选择器标题、进度、结果和错误摘要随工具语言切换；详细诊断统一为英文，Windows 系统选择器自身的标准按钮沿用系统语言。**界面语言不改变文件名编码、资源内容或游戏语言。**
@@ -38,7 +40,7 @@
 
 ## 构建与验证
 
-源码在 `tools/wa2-pak-tool/`，采用项目的 WA2 非商业使用 + NO CLAUDE 许可 1.0。工具及修改版仅限非商业使用，免费分享时请附上完整许可和版权声明。
+源码在 `tools/wa2-pak-tool/`，采用项目的 WA2 非商业使用 + NO CLAUDE 许可 1.1。工具及修改版仅限非商业使用，免费分享时请附上完整许可和版权声明。
 
 使用已有 Zig / CMake / Ninja 构建：
 
@@ -53,6 +55,11 @@ python scripts/build_pak_tool.py
 ## English quick guide
 
 Windows x64, standalone; no Python or game EXE required.
+
+Use only game files you obtained lawfully and have permission to process.
+Never distribute original, extracted or repacked game assets with the tool,
+port or modified versions, even for free. You are responsible under applicable
+law for your own unauthorized use, packaging or distribution.
 
 - English is the default on first launch. Use the visible **Language** dropdown to switch instantly between English, Simplified/Traditional Chinese, Japanese, Korean, Ukrainian, Russian, French, German, Spanish and Portuguese. The last choice is saved. A missing or unknown preference falls back to English.
 - Buttons, picker titles, progress, results and error summaries are localized. Detailed diagnostics remain English; standard Windows picker controls follow Windows. UI language never changes filename encoding or resource contents.

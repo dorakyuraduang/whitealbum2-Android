@@ -6,9 +6,18 @@ A static-recompilation port for **Android ARM64**, using shared game logic
 across platforms. Current release: **0.2.129-special-aot** (version code 132).
 One APK provides **Main / Special Contents (SC)** entries with separate resource
 folders and launcher settings. SC supports **Chinese, Japanese and English**.
-Supply your own original PAK resources; whole-archive extraction is not required.
+The port reads the original PAK archives directly.
 
 **[Download 0.2.129](https://github.com/dorakyuraduang/whitealbum2-Android/releases/tag/r0.2.129)** · [All releases](https://github.com/dorakyuraduang/whitealbum2-Android/releases)
+
+> **Obtain your own game files through lawful channels and use them only as authorized.**
+> Store Main and SC resources in separate folders on your phone and select the
+> corresponding folder in the launcher.
+>
+> **Never bundle original game files with this project or modified versions, even for free.**
+> Keep original executables, PAKs and extracted assets out of APKs, installers,
+> bundles and companion downloads. You are responsible under applicable law for
+> any claims or losses arising from your own violations. See [Section 4 of the license](LICENSE).
 
 The integrated APK includes Main and SC runtimes from the same build. SC runs
 in a separate process. English SC uses the **Special Contents full patch v1.0**.
@@ -184,7 +193,7 @@ updates, requiring paid membership or donations for access, and earning
 revenue from ads or referral links.
 
 Original code and documentation on this branch use the
-[WA2 Noncommercial + NO CLAUDE License 1.0](LICENSE). You may play, study,
+[WA2 Noncommercial + NO CLAUDE License 1.1](LICENSE). You may play, study,
 modify and share the project for free under these terms. Include the copyright
 notice and the full license when distributing source, binaries or modified
 versions. Section 2 excludes Anthropic, its affiliates and systems such as
