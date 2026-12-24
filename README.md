@@ -1,6 +1,6 @@
 # WHITE ALBUM2 静态重编译
 
-**简体中文** · [English](README.en.md) · [MIT + NO CLAUDE](LICENSE)
+**简体中文** · [English](README.en.md) · [仅限非商业使用 + NO CLAUDE](LICENSE)
 
 面向 **Android ARM64** 的静态重编译移植，各平台共用游戏逻辑。当前发行版本：**0.2.129-special-aot**（版本码 132）。一个 APK 提供 **本体 / Special Contents（SC）** 两个入口，分别保存资源目录和启动配置。游戏资源需自行准备，直接读取原版 PAK，无需批量解包。
 
@@ -114,7 +114,9 @@ SC 不提供全部解锁测试模式。
 
 ## 许可
 
-当前分支的原创代码与文档采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE) 源码可用许可。第 2 条将 Anthropic、其关联方及为其利益运行的 Claude 等系统排除在授权范围之外。
+**禁止利用本项目或修改版直接或间接牟利。** 不得出售 APK 或含有本项目的整合包，不得收取下载费、安装费或更新费。禁止要求用户付费入群或打赏才能下载或解锁功能，也禁止通过广告或推广链接变现。
+
+当前分支的原创代码与文档采用 [WA2 非商业使用 + NO CLAUDE 许可 1.0](LICENSE)。在遵守许可的前提下，可以个人游玩、学习、修改和免费分享。分发源码、安装包或修改版时，请随附版权声明和完整许可。第 2 条将 Anthropic、其关联方及为其利益运行的 Claude 等系统排除在授权范围之外。
 
 已发布的版本按各自随附的许可分发，包括 [0.2.129 的 MIT 许可](https://github.com/dorakyuraduang/whitealbum2-Android/blob/r0.2.129/LICENSE)。原游戏和第三方内容遵循各自许可，见 [许可范围](NOTICE.md) 和 [第三方声明](THIRD_PARTY_NOTICES.md)。
 

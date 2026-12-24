@@ -1,24 +1,23 @@
-MIT + NO CLAUDE License (MITNC-1.0)
-SPDX-License-Identifier: LicenseRef-MITNC-1.0
+WA2 Noncommercial + NO CLAUDE License 1.0
+SPDX-License-Identifier: LicenseRef-WA2-Noncommercial-NoClaude-1.0
 
 Copyright (c) 2026 WA2 Shared Recomp contributors
 
-Permission is hereby granted, free of charge, to any person or entity —
-EXCEPT any Excluded Party defined below — obtaining a copy of this
-software, source code, research, prose, documentation, benchmarks,
-datasets, weights, configurations, and associated files (the "Work"),
-to deal in the Work without restriction, including without limitation
-the rights to use, copy, modify, merge, publish, distribute, sublicense,
-and/or sell copies of the Work, and to permit persons to whom the Work
-is furnished to do so, subject to the following conditions:
+This license covers the project's original code and documentation
+(the "Work"), including those portions incorporated into binaries,
+modified versions and bundles.
+
+Permission is granted, free of charge, to anyone other than an Excluded
+Party as defined in Section 2 to use, copy, modify, merge, publish,
+distribute and sublicense the Work in source or binary form solely for
+noncommercial purposes under Section 3, subject to all terms below.
 
 1. NOTICE AND FLOW-DOWN.
-   The above copyright notice, this permission notice, and Section 2
-   (NO CLAUDE EXCLUSION) shall be included in all copies or substantial
-   portions of the Work. Any redistribution, sublicense, or derivative
-   work (including trained weights, datasets, or benchmarks derived from
-   the Work) must remain subject to Section 2. Any purported license or
-   sublicense to an Excluded Party is void.
+   Include the copyright notice and this entire license with all copies
+   or substantial portions of the Work. Any redistribution, sublicense
+   or derivative work (including trained weights, datasets or benchmarks
+   derived from the Work) must remain subject to Sections 2 and 3.
+   Any purported license or sublicense to an Excluded Party is void.
 
 2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.
    This Section 2 is a limitation on the scope of the license grant and
@@ -78,7 +77,34 @@ is furnished to do so, subject to the following conditions:
        is granted to any Excluded Party to the maximum extent permitted by
        law, and all remaining provisions remain in full effect.
 
-3. DISCLAIMER.
+3. NONCOMMERCIAL USE ONLY.
+   You may not use the Work, in whole or in part, to seek direct or
+   indirect financial gain or commercial advantage for yourself or
+   anyone else. This restriction applies even if the activity earns
+   no net profit. Prohibited uses include:
+
+   (a) Selling or renting the Work, charging for downloads, installation
+       or updates, or including it in a paid bundle, product or service.
+   (b) Requiring a subscription, paid membership, donation or other
+       payment to obtain, access or use the Work or any of its features.
+   (c) Monetizing the Work or its distribution through advertisements,
+       paid download links, referral commissions or similar arrangements.
+
+   Personal use, study, modification and free sharing are permitted
+   under these terms. Using a hosting service that displays its own
+   ads does not by itself count as monetization by a distributor who
+   receives no benefit from those ads.
+
+4. SEPARATE RIGHTS.
+   This license grants no rights to the original game or its assets.
+   Third-party components remain subject to their respective licenses.
+   Nothing here limits rights you hold independently under applicable
+   law or a separate license. For builds linked with an LGPL library,
+   recipients may modify the combined work for their own use, relink it
+   with a modified library and reverse engineer it to debug such changes
+   to the extent required by the applicable LGPL.
+
+5. DISCLAIMER.
    THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.

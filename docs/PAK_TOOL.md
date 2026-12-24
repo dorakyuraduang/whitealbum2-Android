@@ -38,7 +38,9 @@
 
 ## 构建与验证
 
-源码在 `tools/wa2-pak-tool/`，采用项目的 MIT + NO CLAUDE（MITNC-1.0）许可。使用已有 Zig / CMake / Ninja：
+源码在 `tools/wa2-pak-tool/`，采用项目的 WA2 非商业使用 + NO CLAUDE 许可 1.0。工具及修改版仅限非商业使用，免费分享时请附上完整许可和版权声明。
+
+使用已有 Zig / CMake / Ninja 构建：
 
 ```powershell
 python scripts/build_pak_tool.py

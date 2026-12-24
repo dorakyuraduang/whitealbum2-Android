@@ -1,10 +1,15 @@
 # License scope and provenance
 
-The root [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) covers original project
-code and documentation only. It uses [The Shop's template](https://github.com/the-shop/mitnc)
-with the project's copyright notice. Redistributors must carry forward the
-notices and exclusions specified in Sections 1 and 2. Copies previously
-distributed under MIT, including [r0.2.129](https://github.com/dorakyuraduang/whitealbum2-Android/blob/r0.2.129/LICENSE),
+The [WA2 Noncommercial + NO CLAUDE License 1.0](LICENSE) covers the project's
+original code and documentation, including those portions in compiled and
+modified versions. This custom source-available license retains Section 2 of
+[The Shop's MITNC-1.0](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+and limits the grant to noncommercial use. Redistributors must include the
+copyright notice and full license and preserve both restrictions.
+
+Copies previously distributed under the
+[MIT license for r0.2.129](https://github.com/dorakyuraduang/whitealbum2-Android/blob/r0.2.129/LICENSE)
+or [MITNC-1.0](https://github.com/dorakyuraduang/whitealbum2-Android/blob/5830cbdf0f4df67e06b13288f951ee2d60f4229c/LICENSE)
 retain their original terms.
 
 Dependencies retain their own notices. The project license grants no rights

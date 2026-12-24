@@ -1,6 +1,6 @@
 # WHITE ALBUM2 Static Recompilation
 
-[简体中文](README.md) · **English** · [MIT + NO CLAUDE](LICENSE)
+[简体中文](README.md) · **English** · [Noncommercial use only + NO CLAUDE](LICENSE)
 
 A static-recompilation port for **Android ARM64**, using shared game logic
 across platforms. Current release: **0.2.129-special-aot** (version code 132).
@@ -178,9 +178,17 @@ inputs; see the build documentation.
 
 ## License
 
-Original code and documentation on this branch use the source-available
-[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). Section 2 excludes Anthropic,
-its affiliates and systems such as Claude when operating for their benefit.
+**Do not monetize this project or modified versions, directly or indirectly.**
+This includes selling APKs or bundles, charging for downloads, installation or
+updates, requiring paid membership or donations for access, and earning
+revenue from ads or referral links.
+
+Original code and documentation on this branch use the
+[WA2 Noncommercial + NO CLAUDE License 1.0](LICENSE). You may play, study,
+modify and share the project for free under these terms. Include the copyright
+notice and the full license when distributing source, binaries or modified
+versions. Section 2 excludes Anthropic, its affiliates and systems such as
+Claude when operating for their benefit.
 
 Earlier releases retain their bundled terms, including the
 [MIT license for 0.2.129](https://github.com/dorakyuraduang/whitealbum2-Android/blob/r0.2.129/LICENSE).
